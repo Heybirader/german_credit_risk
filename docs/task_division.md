@@ -18,10 +18,10 @@ This document outlines the allocation of responsibilities, assigned modules, del
 ## Deliverables & Status Checklist
 
 ### 1. Shubham Behri (Data Pipeline & EDA)
-- [ ] Implement `src/data.py` (`COLUMN_NAMES`, `load_data()`) with raw space-separated ingestion
-- [ ] Recode labels to binary integer format (`BAD=1`, `GOOD=0`)
-- [ ] Verify category sanity (confirm `A65` and `A124` handled as categories, not nulls)
-- [ ] Complete `notebooks/01_eda.ipynb` with distribution plots and written domain interpretations
+- [x] Implement `src/data.py` (`COLUMN_NAMES`, `load_data()`) with raw space-separated ingestion
+- [x] Recode labels to binary integer format (`BAD=1`, `GOOD=0`)
+- [x] Verify category sanity (confirm `A65` and `A124` handled as categories, not nulls)
+- [x] Complete `notebooks/01_eda.ipynb` with distribution plots and written domain interpretations
 - [ ] Maintain `README.md` and project instructions
 - [ ] Assemble and format Section 1 and overall layout in `reports/final_report.md`
 

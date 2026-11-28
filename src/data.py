@@ -6,11 +6,11 @@ Scope: Loading raw space-separated dataset with standardized column names,
        and target series y.
 """
 
-from typing import Tuple
+from pathlib import Path
+from typing import List, Optional, Tuple, Union
 import pandas as pd
 
 # The 20 attribute names defined in german.doc + "credit_risk"
-# These names match the 01_eda.ipynb schema.
 COLUMN_NAMES: list[str] = [
     "checking_account",         # Attribute 1: Status of existing checking account (categorical)
     "duration_months",          # Attribute 2: Duration in month (numerical)
@@ -42,16 +42,44 @@ SENSITIVE_COLUMNS: list[str] = [
     "foreign_worker",       # Attribute 20
 ]
 
+NUMERICAL_COLUMNS: list[str] = [
+    "duration_months",
+    "credit_amount",
+    "installment_rate",
+    "residence_since",
+    "age",
+    "existing_credits",
+    "people_liable",
+]
+
+CATEGORICAL_COLUMNS: list[str] = [
+    "checking_account",
+    "credit_history",
+    "purpose",
+    "savings_account",
+    "employment_duration",
+    "personal_status_sex",
+    "other_debtors",
+    "property",
+    "other_installment_plans",
+    "housing",
+    "job",
+    "telephone",
+    "foreign_worker",
+]
+
 
 def load_data(
-    data_path: str = "data/raw/german.data",
+    data_path: Optional[Union[str, Path]] = None,
 ) -> Tuple[pd.DataFrame, pd.Series]:
     """Load the UCI German Credit Dataset, assign column names, and recode target.
 
     Parameters
     ----------
-    data_path : str, default="data/raw/german.data"
+    data_path : str, Path, or None, default=None
         Path to the raw space-separated german.data file (no header).
+        If None, automatically resolves to 'data/raw/german.data' relative
+        to the project root.
 
     Returns
     -------
@@ -68,8 +96,23 @@ def load_data(
     - Category codes such as A65 (unknown savings) and A124 (no property)
       are valid categories, NOT missing values.
     """
+    if data_path is None:
+        resolved_path = Path(__file__).resolve().parents[1] / "data" / "raw" / "german.data"
+    else:
+        resolved_path = Path(data_path)
+        if not resolved_path.exists():
+            candidate = Path(__file__).resolve().parents[1] / resolved_path
+            if candidate.exists():
+                resolved_path = candidate
+
+    if not resolved_path.exists():
+        raise FileNotFoundError(
+            f"Dataset not found at {resolved_path}. "
+            "Please ensure raw files (german.data) are placed in data/raw/."
+        )
+
     df = pd.read_csv(
-        data_path,
+        resolved_path,
         sep=r"\s+",
         header=None,
         names=COLUMN_NAMES,
