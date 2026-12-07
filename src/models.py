@@ -6,8 +6,26 @@ Scope: Leakage-safe sklearn / imblearn Pipelines integrating preprocessing,
        (Logistic Regression, Random Forest, Gradient Boosting).
 """
 
-from typing import Any, Optional
+from typing import Any, Dict, Optional
+from imblearn.over_sampling import SMOTE
+from imblearn.pipeline import Pipeline as ImbPipeline
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
+
+from src.preprocessing import build_preprocessor
+
+_DEFAULT_MODEL_PARAMS: Dict[str, Dict[str, Any]] = {
+    "logistic_regression": {"C": 1.0, "max_iter": 1000, "random_state": 42},
+    "random_forest": {"n_estimators": 200, "random_state": 42, "n_jobs": -1},
+    "gradient_boosting": {"max_iter": 100, "learning_rate": 0.1, "random_state": 42},
+}
+
+_ESTIMATOR_CLASSES: Dict[str, Any] = {
+    "logistic_regression": LogisticRegression,
+    "random_forest": RandomForestClassifier,
+    "gradient_boosting": HistGradientBoostingClassifier,
+}
 
 
 def build_pipeline(
@@ -46,7 +64,24 @@ def build_pipeline(
     If use_smote is True, an imbalanced-learn Pipeline (`imblearn.pipeline.Pipeline`)
     must be returned to properly handle resamplers during cross-validation.
     """
-    # TODO (owner: Rajeev): Call build_preprocessor(drop_sensitive=drop_sensitive),
-    # instantiate base classifier with class_weight and model_params, optionally insert
-    # SMOTE step via imblearn Pipeline, and return the integrated pipeline.
-    raise NotImplementedError("build_pipeline is not yet implemented.")
+    if model_name not in _ESTIMATOR_CLASSES:
+        valid_names = ", ".join(sorted(_ESTIMATOR_CLASSES.keys()))
+        raise ValueError(f"Unsupported model_name '{model_name}'. Choose from: {valid_names}.")
+
+    preprocessor = build_preprocessor(drop_sensitive=drop_sensitive)
+
+    estimator_cls = _ESTIMATOR_CLASSES[model_name]
+    params: Dict[str, Any] = {**_DEFAULT_MODEL_PARAMS[model_name], **model_params}
+    if class_weight is not None and "class_weight" not in model_params:
+        params["class_weight"] = class_weight
+
+    classifier = estimator_cls(**params)
+
+    steps = [("preprocessor", preprocessor)]
+    if use_smote:
+        steps.append(("smote", SMOTE(random_state=params.get("random_state", 42))))
+        steps.append(("classifier", classifier))
+        return ImbPipeline(steps=steps)
+
+    steps.append(("classifier", classifier))
+    return Pipeline(steps=steps)

@@ -36,15 +36,15 @@ This document outlines the allocation of responsibilities, assigned modules, del
 - [ ] Write Section 2 of `reports/final_report.md`
 
 ### 3. Rajeev (Modeling, Integration & Evaluation)
-- [ ] Implement `expected_cost()` in `src/evaluation.py` (Cost Matrix: FN=5, FP=1)
-- [ ] Implement `cross_validate_model()` using Repeated Stratified K-Fold CV
-- [ ] Implement `find_best_threshold()` to tune classification threshold against expected cost
-- [ ] Implement `build_pipeline()` in `src/models.py` integrating preprocessor, sampler, and classifier
-- [ ] Benchmark Logistic Regression, Random Forest, and Gradient Boosting in `03_modeling_evaluation.ipynb`
-- [ ] Evaluate `class_weight='balanced'` vs. SMOTE resampling in `04_imbalance_threshold.ipynb`
-- [ ] Generate comparative metric and expected-cost performance tables
+- [x] Implement `expected_cost()` in `src/evaluation.py` (Cost Matrix: FN=5, FP=1)
+- [x] Implement `cross_validate_model()` using Repeated Stratified K-Fold CV
+- [x] Implement `find_best_threshold()` to tune classification threshold against expected cost
+- [x] Implement `build_pipeline()` in `src/models.py` integrating preprocessor, sampler, and classifier
+- [x] Benchmark Logistic Regression, Random Forest, and Gradient Boosting in `03_modeling_evaluation.ipynb`
+- [x] Evaluate `class_weight='balanced'` vs. SMOTE resampling in `04_imbalance_threshold.ipynb`
+- [x] Generate comparative metric and expected-cost performance tables
 - [ ] Review all team PRs into `main`
-- [ ] Write Section 3 of `reports/final_report.md`
+- [x] Write Section 3 of `reports/final_report.md`
 
 ### 4. Sohan Prusty (Model Interpretability & Fairness)
 - [ ] Implement `shap_summary()` in `src/interpret.py` (TreeSHAP & LinearExplainer)
